@@ -1,0 +1,38 @@
+@prefix ent: <http://yourcompany.com/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Extended customer schema with additional properties
+
+ent:Customer rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:customerId ;
+    owl:cardinality 1
+] .
+
+ent:hasEmail rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:string ;
+    rdfs:label "has email" .
+
+ent:hasPhone rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:string ;
+    rdfs:label "has phone" .
+
+ent:createdAt rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "created at" .
+
+ent:totalOrders rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:integer ;
+    rdfs:label "total orders" .
+
+ent:lifetimeValue rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "lifetime value" .

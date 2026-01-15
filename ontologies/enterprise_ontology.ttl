@@ -1,0 +1,228 @@
+@prefix ent: <http://yourcompany.com/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Base namespace declaration
+ent: rdf:type owl:Ontology ;
+    rdfs:comment "Enterprise ontology for AI agents with semantic reasoning capabilities" .
+
+# ============================================================================
+# CLASSES
+# ============================================================================
+
+# Customer class with tier hierarchy
+ent:Customer rdf:type owl:Class ;
+    rdfs:label "Customer" ;
+    rdfs:comment "A customer entity in the enterprise system" .
+
+ent:StandardTier rdf:type owl:Class ;
+    rdfs:subClassOf ent:Customer ;
+    rdfs:label "Standard Tier Customer" .
+
+ent:PremiumTier rdf:type owl:Class ;
+    rdfs:subClassOf ent:Customer ;
+    rdfs:label "Premium Tier Customer" .
+
+ent:VIPTier rdf:type owl:Class ;
+    rdfs:subClassOf ent:Customer ;
+    rdfs:label "VIP Tier Customer" .
+
+# Order class
+ent:Order rdf:type owl:Class ;
+    rdfs:label "Order" ;
+    rdfs:comment "An order placed by a customer" .
+
+# Shipment class with status hierarchy
+ent:Shipment rdf:type owl:Class ;
+    rdfs:label "Shipment" ;
+    rdfs:comment "A shipment associated with an order" .
+
+ent:InTransit rdf:type owl:Class ;
+    rdfs:subClassOf ent:Shipment ;
+    rdfs:label "In Transit Shipment" .
+
+ent:Delayed rdf:type owl:Class ;
+    rdfs:subClassOf ent:Shipment ;
+    rdfs:label "Delayed Shipment" .
+
+ent:Delivered rdf:type owl:Class ;
+    rdfs:subClassOf ent:Shipment ;
+    rdfs:label "Delivered Shipment" .
+
+ent:Cancelled rdf:type owl:Class ;
+    rdfs:subClassOf ent:Shipment ;
+    rdfs:label "Cancelled Shipment" .
+
+# Risk and alert classes
+ent:RiskEvent rdf:type owl:Class ;
+    rdfs:label "Risk Event" ;
+    rdfs:comment "An event indicating potential risk" .
+
+ent:Alert rdf:type owl:Class ;
+    rdfs:label "Alert" ;
+    rdfs:comment "An alert triggered by risk events" .
+
+ent:HighRiskShipment rdf:type owl:Class ;
+    rdfs:subClassOf ent:Shipment ;
+    rdfs:label "High Risk Shipment" ;
+    rdfs:comment "Shipment with risk score > 0.7" .
+
+# ============================================================================
+# OBJECT PROPERTIES
+# ============================================================================
+
+ent:hasOrder rdf:type owl:ObjectProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range ent:Order ;
+    rdfs:label "has order" ;
+    rdfs:comment "Customer has placed an order" .
+
+ent:partOfOrder rdf:type owl:ObjectProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range ent:Order ;
+    rdfs:label "part of order" ;
+    rdfs:comment "Shipment is part of an order" .
+
+ent:placedBy rdf:type owl:ObjectProperty ;
+    rdfs:domain ent:Order ;
+    rdfs:range ent:Customer ;
+    rdfs:label "placed by" ;
+    rdfs:comment "Order was placed by a customer" ;
+    owl:inverseOf ent:hasOrder .
+
+ent:affectedBy rdf:type owl:ObjectProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range ent:RiskEvent ;
+    rdfs:label "affected by" ;
+    rdfs:comment "Shipment is affected by a risk event" .
+
+ent:triggersAlert rdf:type owl:ObjectProperty ;
+    rdfs:domain ent:RiskEvent ;
+    rdfs:range ent:Alert ;
+    rdfs:label "triggers alert" ;
+    rdfs:comment "Risk event triggers an alert" .
+
+# ============================================================================
+# DATA PROPERTIES
+# ============================================================================
+
+ent:hasTier rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:string ;
+    rdfs:label "has tier" ;
+    rdfs:comment "Customer tier level" .
+
+ent:hasStatus rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range xsd:string ;
+    rdfs:label "has status" ;
+    rdfs:comment "Shipment status" .
+
+ent:estimatedDelivery rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "estimated delivery" ;
+    rdfs:comment "Estimated delivery date and time" .
+
+ent:hasRiskScore rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "has risk score" ;
+    rdfs:comment "Risk score between 0.0 and 1.0" .
+
+ent:delayHours rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range xsd:integer ;
+    rdfs:label "delay hours" ;
+    rdfs:comment "Number of hours delayed" .
+
+ent:hasPriority rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Order ;
+    rdfs:range xsd:string ;
+    rdfs:label "has priority" ;
+    rdfs:comment "Order priority level" .
+
+ent:orderStatus rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Order ;
+    rdfs:range xsd:string ;
+    rdfs:label "order status" ;
+    rdfs:comment "Order status" .
+
+ent:customerId rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Customer ;
+    rdfs:range xsd:integer ;
+    rdfs:label "customer ID" .
+
+ent:orderId rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Order ;
+    rdfs:range xsd:integer ;
+    rdfs:label "order ID" .
+
+ent:shipmentId rdf:type owl:DatatypeProperty ;
+    rdfs:domain ent:Shipment ;
+    rdfs:range xsd:integer ;
+    rdfs:label "shipment ID" .
+
+# ============================================================================
+# INFERENCE RULES (OWL Restrictions)
+# ============================================================================
+
+# Rule 1: High risk shipment classification
+# A shipment with risk score > 0.7 is automatically classified as HighRiskShipment
+ent:HighRiskShipment rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:hasRiskScore ;
+    owl:someValuesFrom [
+        rdf:type rdfs:Datatype ;
+        owl:onDatatype xsd:decimal ;
+        owl:withRestrictions (
+            [ xsd:minExclusive "0.7"^^xsd:decimal ]
+        )
+    ]
+] .
+
+# Rule 2: Delayed shipment classification
+# A shipment with delay_hours > 24 is automatically classified as Delayed
+ent:Delayed rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:delayHours ;
+    owl:someValuesFrom [
+        rdf:type rdfs:Datatype ;
+        owl:onDatatype xsd:integer ;
+        owl:withRestrictions (
+            [ xsd:minExclusive "24"^^xsd:integer ]
+        )
+    ]
+] .
+
+# Rule 3: VIP customer with high-risk shipment triggers alert
+# This is a business rule: VIP customers with high-risk shipments need immediate attention
+ent:VIPTier rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:hasOrder ;
+    owl:someValuesFrom [
+        rdf:type owl:Restriction ;
+        owl:onProperty ent:partOfOrder ;
+        owl:someValuesFrom ent:HighRiskShipment
+    ]
+] .
+
+# ============================================================================
+# CARDINALITY RESTRICTIONS
+# ============================================================================
+
+# Each order must be placed by exactly one customer
+ent:Order rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:placedBy ;
+    owl:cardinality 1
+] .
+
+# Each shipment must be part of exactly one order
+ent:Shipment rdfs:subClassOf [
+    rdf:type owl:Restriction ;
+    owl:onProperty ent:partOfOrder ;
+    owl:cardinality 1
+] .
